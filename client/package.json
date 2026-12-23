@@ -10,9 +10,19 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "axios": "^1.22.0",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "socket.io-client": "^4.8.4"
+    "react-hot-toast": "^2.6.1",
+    "react-router-dom": "^7.18.8",
+    "socket.io-client": "^4.8.4",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

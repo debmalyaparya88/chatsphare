@@ -1,99 +1,125 @@
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
 
-import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
-import "./App.css";
+import Landing from "./pages/Landing";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import ProfileSetup from "./pages/ProfileSetup";
+import Discover from "./pages/Discover";
+import Connections from "./pages/Connection";
+import Messages from "./pages/Messages";
 
-const socket = io("http://localhost:5000", {
-  autoConnect: false,
-});
+import ProtectedRoute from "./components/ProtectedRoute";
 
-function App() {
-  const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([]);
-  const [username, setUsername] = useState("");
-
-  useEffect(() => {
-    // Connect to Socket.IO
-    socket.connect();
-
-    // Fetch old messages from MongoDB
-    fetch("http://localhost:5000/messages")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch messages");
-        return res.json();
-      })
-      .then((data) => setMessages(data))
-      .catch((error) => console.error(error));
-
-    // Receive new messages
-    socket.on("receive_message", (newMessage) => {
-      setMessages((prev) => [...prev, newMessage]);
-    });
-
-    return () => {
-      socket.off("receive_message");
-      socket.disconnect();
-    };
-  }, []);
-
-  function sendMessage(e) {
-   function sendMessage(e) {
-  e.preventDefault();
-
-  if (!message.trim() || !username.trim()) return;
-
-  socket.emit("send_message", {
-    sender: username.trim(),
-    text: message.trim(),
-  });
-
-  setMessage("");
+// Check only the current tab's session.
+function isAuthenticated() {
+  return Boolean(sessionStorage.getItem("token"));
 }
+
+// Check profile completion in the current tab.
+function isProfileComplete() {
+  try {
+    const user = JSON.parse(
+      sessionStorage.getItem("user") || "null"
+    );
+
+    return (
+      user?.isProfileComplete === true ||
+      user?.profileCompleted === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Redirect authenticated users away from login/register.
+function PublicOnlyRoute({ children }) {
+  if (isAuthenticated()) {
+    return (
+      <Navigate
+        to={isProfileComplete() ? "/messages" : "/profile-setup"}
+        replace
+      />
+    );
   }
 
+  return children;
+}
+
+function App() {
   return (
-    <div className="chat-app">
-      <div className="user-name">
-  <input
-    value={username}
-    onChange={(e) => setUsername(e.target.value)}
-    placeholder="Enter your name"
-  />
-</div>
-      <header className="chat-header">
-        <h2>ChatSphere</h2>
-        <p>Real-time Chat</p>
-      </header>
+    <BrowserRouter>
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<Landing />} />
 
-      <main className="messages">
-        
-{messages.map((msg, index) => (
-  <div className="message" key={msg._id ?? index}>
-    <strong>{msg.sender}</strong>
-    <p>{msg.text}</p>
-    {msg.createdAt && (
-      <small>
-        {new Date(msg.createdAt).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-      </small>
-    )}
-  </div>
-))}
-
-      </main>
-
-      <form className="message-form" onSubmit={sendMessage}>
-        <input
-          type="text"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Type a message..."
+        <Route
+          path="/register"
+          element={
+            <PublicOnlyRoute>
+              <Register />
+            </PublicOnlyRoute>
+          }
         />
-        <button type="submit">Send</button>
-      </form>
-    </div>
+
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <Login />
+            </PublicOnlyRoute>
+          }
+        />
+
+        {/* Profile setup */}
+        <Route
+          path="/profile-setup"
+          element={
+            <ProtectedRoute allowIncomplete>
+              <ProfileSetup />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Protected routes */}
+        <Route
+          path="/discover"
+          element={
+            <ProtectedRoute>
+              <Discover />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/connections"
+          element={
+            <ProtectedRoute>
+              <Connections />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/messages"
+          element={
+            <ProtectedRoute>
+              <Messages />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Unknown routes */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
