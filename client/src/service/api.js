@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://7wxkfrnv-5000.inc1.devtunnels.ms/api"
+  baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true
 });
 
 // Attach only the current tab's authentication token.

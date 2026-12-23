@@ -1,8 +1,6 @@
-
 import { io } from "socket.io-client";
 
-const BACKEND_URL =
-  "https://7wxkfrnv-5000.inc1.devtunnels.ms";
+const BACKEND_URL = import.meta.env.VITE_SOCKET_URL;
 
 const messagingSocket = io(`${BACKEND_URL}/messaging`, {
   autoConnect: false,
